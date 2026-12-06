@@ -39,7 +39,15 @@ ALLOC = 30              # percent of equity per ridden asset
 MAX_POS = 2             # ride at most the two strongest assets
 TRAIL_BPS = 300         # per-asset trailing stop: 3.0% below its peak close since entry
 EXIT_MOM_BPS = -50      # exit an asset whose 24h momentum falls below -0.5%
-DD_STOP_BPS = 150       # equity breaker: 1.5% below the equity peak flattens all and stops
+DD_STOP_BPS = 125       # equity breaker: 1.25% below the equity peak flattens all and stops.
+                        # The trigger sits below the drawdown the score can afford on purpose:
+                        # the breaker decides on a close but fills at the next step's open, one
+                        # asset line at a time, so at a 1.5% trigger the realised worst drawdown
+                        # over 121 stress windows was 1.64%. At 1.25% it is 1.58% and the worst
+                        # window's score rises (0.9709 -> 0.9735), while windows that never reach
+                        # the trigger are untouched (the practice ride peaks at 1.06%). The whole
+                        # 1.10-1.30% band measures the same; 1.0% is too tight (it fires inside
+                        # the practice ride and cuts its final BTC), so 1.25% is the middle.
 COOLDOWN = 16           # steps before an exited asset can be re-entered
 LAST_ENTRY_STEP = 258   # no new entries after this step (the window has 288)
 FLATTEN_STEP = 280      # everything is sold from this step

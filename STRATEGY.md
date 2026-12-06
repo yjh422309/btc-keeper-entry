@@ -21,7 +21,7 @@ drawdown — and it only takes risk when the evidence is one-sided.
 
 3. **Exit fast, in layers.** A ridden position is sold in full when any of these fires:
    a 3.0% trailing stop below its peak close since entry; its 24h momentum falls below
-   −0.5%; or the equity circuit breaker — total holdings 1.5% below the equity peak —
+   −0.5%; or the equity circuit breaker — total holdings 1.25% below the equity peak —
    which flattens *everything* and stops the bot for the rest of the window. All positions
    are sold from step 280 so the bot ends flat. An exited asset cannot be re-entered for
    16 steps.
@@ -40,7 +40,18 @@ scores ≈0.59–0.62 with ~440 trades and >20% drawdown). Chasing strength and 
 baskets both bleed the 0.3% fee and eat drawdown. What survives is selectivity: breadth
 (all three assets rising together) is the one signal that separated the practice window's
 real move from bear-market bounces, and the drawdown breaker caps the cost when even that
-is wrong. In stress testing the bot's worst drawdown over every window was 1.64%.
+is wrong. In stress testing the bot's worst drawdown over every window was 1.58%.
+
+The breaker trigger itself was revised once, on measurement. It decides on a close but
+fills at the next step's open, one asset line at a time, so a trigger set at the
+drawdown the score can afford systematically under-delivers: at 1.5% the realised worst
+drawdown over the 121 stress windows was 1.64%. Tightening the trigger to 1.25%
+compensates for that fill lag — realised worst drawdown 1.58%, the worst window's score
+0.9709 → 0.9735, the 10th percentile 0.9806 → 0.9818 — while windows that never reach
+the trigger (the practice ride peaks at 1.06% drawdown) are untouched, practice score
+and stress median unchanged. The whole 1.10–1.30% band measures the same, and 1.0% is
+measurably too tight (it fires inside the practice ride and cuts its final BTC), so
+1.25% is the conservative middle of a plateau, not a fitted spike.
 
 ## Numbers (local replay, exact-integer engine identical to the kit's)
 
@@ -48,7 +59,7 @@ is wrong. In stress testing the bot's worst drawdown over every window was 1.64%
   worst drawdown 1.063%, 6 trades. Baselines on the same window: hold 1.000000 (0 trades,
   prize-ineligible); candle momentum 0.620892 (final 0.787967, drawdown 21.2%, 440 trades).
 - 121 overlapping 72h windows (Nov 3 – Dec 6, 2026): median score 0.9975, 10th percentile
-  0.9806, worst 0.9709, worst drawdown 1.64%, 106/121 windows above 0.995.
+  0.9818, worst 0.9735, worst drawdown 1.58%, 106/121 windows above 0.995.
 - The honest trade-off: in a window with a strong sustained alt rally, buy-and-hold
   entries will outscore this bot (it captures only part of the move, late and at 60%
   exposure). In flat, choppy or falling windows — the majority — it finishes within
